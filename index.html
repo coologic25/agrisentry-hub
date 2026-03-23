@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSentry Hub | Pro Analytics</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="overlay" id="menu-overlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>AgriSentry Menu</h2>
+            <button class="close-btn" id="close-menu">&times;</button>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link active">Live Dashboard</a>
+            <a href="#" class="nav-link">System Architecture</a>
+            <a href="#" class="nav-link">Setup & Installation Guide</a>
+        </nav>
+        <div class="sidebar-footer">
+            <p class="footer-label">App Language</p>
+            <div class="lang-toggle">
+                <button class="lang-btn active">English</button>
+                <button class="lang-btn">Filipino</button>
+            </div>
+            <p class="version-text">v3.0.0-pro</p>
+        </div>
+    </aside>
+
+    <header class="app-nav">
+        <div class="brand-container">
+            <button class="hamburger-btn" id="open-menu">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <h1>AgriSentry Hub</h1>
+        </div>
+        <div class="system-status">
+            <span class="status-dot pulsing"></span> 
+            <span class="status-text hide-on-mobile">System Online | Main Camera Active</span>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        
+        <section class="camera-hub">
+            <div class="sentry-card cv-viewport">
+                <img src="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=1200&q=80" alt="AgriSentry Vertical Farm Feed" class="cv-feed">
+                <div class="health-mask"></div>
+                <div class="ai-target-box" id="ai-box" style="top: 25%; left: 35%; width: 140px; height: 180px;">
+                    <span class="ai-label" id="cv-label">Pechay - Healthy (98%)</span>
+                </div>
+                <div class="cv-hud top-hud">
+                    <span class="label live-indicator">LIVE</span>
+                    <span class="label timestamp">2026-03-23 08:05:05 PST</span>
+                </div>
+                <div class="cv-hud bottom-hud">
+                    <span class="label cam-info">TOWER CAM 01</span>
+                    <span class="label flash-status" id="hud-target">FOCUS: POT A1 (PECHAY)</span>
+                </div>
+            </div>
+            
+            <div class="panel-section chart-container mt-20">
+                <div class="chart-header">
+                    <h3 id="chart-title">Historical Trends: Pechay (Last 24h)</h3>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="dot blue"></span> Moisture</span>
+                        <span class="legend-item"><span class="dot purple"></span> pH Level</span>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="historyChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="control-panel">
+            
+            <div class="panel-section detection-log">
+                <h3>Detected Targets (Click to Inspect)</h3>
+                <div class="crop-tags">
+                    <button class="target-btn active" onclick="inspectPlant('pechay', this)">Pechay [Pot A1]</button>
+                    <button class="target-btn warn" onclick="inspectPlant('chili', this)">Chili [Pot B2] ⚠️</button>
+                    <button class="target-btn" onclick="inspectPlant('basil', this)">Basil [Pot C1]</button>
+                </div>
+            </div>
+
+            <div class="panel-section data-stream">
+                <h3 id="telemetry-title">Live Telemetry: Pechay [Pot A1]</h3>
+                <div class="data-grid">
+                    <div class="data-card primary-data">
+                        <div class="ring-chart" id="ring-health" style="background: conic-gradient(var(--primary-green) 98%, #333 0);">
+                            <span class="ring-value" id="val-health">98%</span>
+                        </div>
+                        <div class="data-label">AI Health Score</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="ring-chart" id="ring-moisture" style="background: conic-gradient(#3b82f6 72%, #333 0);">
+                            <span class="ring-value" id="val-moisture">72%</span>
+                        </div>
+                        <div class="data-label">Pot Soil Moisture</div>
+                        <div class="data-trend stable" id="trend-moisture">Optimal</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-value highlight-purple" id="val-ph">6.5</div>
+                        <div class="ph-bar-container">
+                            <div class="ph-bar" id="bar-ph" style="left: 46%;"></div> </div>
+                        <div class="data-label">Pot Soil pH</div>
+                        <div class="data-trend stable" id="trend-ph">Balanced</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-value highlight-orange" id="val-temp">24°C</div>
+                        <div class="data-label">Local Canopy Temp</div>
+                        <div class="data-trend stable">Nominal</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section control-station">
+                <h3 id="action-title">Targeted Actions: Pechay</h3>
+                <div class="action-grid">
+                    <button class="btn btn-primary" id="btn-irrigate">IRRIGATE POT A1</button>
+                    <button class="btn btn-secondary">RUN LOCAL DIAGNOSTIC</button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // Sidebar Logic (Kept identical)
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('menu-overlay');
+        document.getElementById('open-menu').addEventListener('click', () => { sidebar.classList.add('active'); overlay.classList.add('active'); });
+        document.getElementById('close-menu').addEventListener('click', () => { sidebar.classList.remove('active'); overlay.classList.remove('active'); });
+        overlay.addEventListener('click', () => { sidebar.classList.remove('active'); overlay.classList.remove('active'); });
+
+        // Database of plant telemetry and mock historical data for the charts
+        const plantData = {
+            'pechay': {
+                name: 'Pechay [Pot A1]', shortName: 'Pechay', 
+                healthNum: 98, moistureNum: 72, phNum: 6.5, temp: '24°C',
+                mTrend: 'Optimal', phTrend: 'Balanced', mClass: 'stable',
+                boxStyle: 'top: 25%; left: 35%; width: 140px; height: 180px;', cvLabel: 'Pechay - Healthy (98%)', boxColor: '#2ecc71',
+                historyMoisture: [65, 68, 70, 72, 70, 71, 72],
+                historyPH: [6.4, 6.4, 6.5, 6.5, 6.6, 6.5, 6.5]
+            },
+            'chili': {
+                name: 'Chili [Pot B2]', shortName: 'Chili', 
+                healthNum: 64, moistureNum: 30, phNum: 5.2, temp: '26°C',
+                mTrend: 'Critical Low', phTrend: 'Acidic', mClass: 'down',
+                boxStyle: 'top: 50%; left: 60%; width: 120px; height: 150px;', cvLabel: 'Chili - Stress Detected', boxColor: '#f59e0b',
+                historyMoisture: [50, 45, 40, 35, 32, 30, 30], // Graph drops over time
+                historyPH: [5.8, 5.6, 5.5, 5.4, 5.3, 5.2, 5.2]
+            },
+            'basil': {
+                name: 'Basil [Pot C1]', shortName: 'Basil', 
+                healthNum: 88, moistureNum: 65, phNum: 6.2, temp: '23°C',
+                mTrend: 'Optimal', phTrend: 'Balanced', mClass: 'stable',
+                boxStyle: 'top: 70%; left: 20%; width: 160px; height: 140px;', cvLabel: 'Basil - Good (88%)', boxColor: '#2ecc71',
+                historyMoisture: [60, 62, 65, 64, 65, 66, 65],
+                historyPH: [6.1, 6.1, 6.2, 6.2, 6.2, 6.2, 6.2]
+            }
+        };
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('historyChart').getContext('2d');
+        Chart.defaults.color = '#a1a1aa';
+        Chart.defaults.font.family = 'Inter';
+        
+        let trendChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['12 AM', '4 AM', '8 AM', '12 PM', '4 PM', '8 PM', 'Now'],
+                datasets: [
+                    {
+                        label: 'Moisture (%)',
+                        data: plantData['pechay'].historyMoisture,
+                        borderColor: '#3b82f6', // Blue
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4, fill: true, yAxisID: 'y'
+                    },
+                    {
+                        label: 'pH Level',
+                        data: plantData['pechay'].historyPH,
+                        borderColor: '#a855f7', // Purple
+                        tension: 0.4, borderDash: [5, 5], yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { display: false } }, // Using custom HTML legend above
+                scales: {
+                    x: { grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                    y: { type: 'linear', display: true, position: 'left', min: 0, max: 100, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                    y1: { type: 'linear', display: true, position: 'right', min: 0, max: 14, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+
+        // Update Dashboard Function
+        function inspectPlant(plantId, buttonElement) {
+            // Update Active Button Style
+            document.querySelectorAll('.target-btn').forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+
+            const data = plantData[plantId];
+
+            // Update Text Data
+            document.getElementById('telemetry-title').innerText = 'Live Telemetry: ' + data.name;
+            document.getElementById('val-health').innerText = data.healthNum + '%';
+            document.getElementById('val-moisture').innerText = data.moistureNum + '%';
+            document.getElementById('val-ph').innerText = data.phNum;
+            document.getElementById('val-temp').innerText = data.temp;
+
+            // Update Visual Rings (Using Conic Gradients)
+            document.getElementById('ring-health').style.background = `conic-gradient(${data.boxColor} ${data.healthNum}%, #333 0)`;
+            
+            let moistColor = data.moistureNum < 40 ? '#ef4444' : '#3b82f6'; // Turn red if low
+            document.getElementById('ring-moisture').style.background = `conic-gradient(${moistColor} ${data.moistureNum}%, #333 0)`;
+            
+            // Update pH Visual Bar (Calculate percentage out of 14)
+            let phPercent = (data.phNum / 14) * 100;
+            document.getElementById('bar-ph').style.left = `${phPercent}%`;
+
+            // Update Trends & Actions
+            document.getElementById('trend-moisture').innerText = data.mTrend;
+            document.getElementById('trend-moisture').className = 'data-trend ' + data.mClass;
+            document.getElementById('trend-ph').innerText = data.phTrend;
+            document.getElementById('action-title').innerText = 'Targeted Actions: ' + data.shortName;
+            document.getElementById('btn-irrigate').innerText = 'IRRIGATE ' + data.name.split('[')[1].replace(']','');
+
+            // Update Computer Vision HUD
+            document.getElementById('hud-target').innerText = 'FOCUS: ' + data.name.toUpperCase();
+            document.getElementById('cv-label').innerText = data.cvLabel;
+            const aiBox = document.getElementById('ai-box');
+            aiBox.style = data.boxStyle;
+            aiBox.style.borderColor = data.boxColor;
+            document.getElementById('cv-label').style.backgroundColor = data.boxColor;
+            document.getElementById('cv-label').style.color = data.boxColor === '#f59e0b' ? '#000' : '#fff';
+
+            // Update Historical Chart Data
+            document.getElementById('chart-title').innerText = `Historical Trends: ${data.shortName} (Last 24h)`;
+            trendChart.data.datasets[0].data = data.historyMoisture;
+            trendChart.data.datasets[1].data = data.historyPH;
+            trendChart.update();
+        }
+    </script>
+</body>
+</html>
